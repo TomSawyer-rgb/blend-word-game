@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BLEND! The Portmanteau Game</title>
+<style>
+  :root {
+    --bg: #FFF7E8;
+    --card: #FFFFFF;
+    --ink: #1A1830;
+    --muted: #5C5878;
+    --coral: #FF5A36;
+    --coral-dark: #D93E1C;
+    --yellow: #FFD23F;
+    --mint: #00C49A;
+    --sky: #38BDF8;
+    --violet: #7C5CFF;
+    --pink: #FF6B9D;
+    --border: 3px solid #1A1830;
+    --shadow: 0 6px 0 #1A1830;
+    --shadow-sm: 0 4px 0 #1A1830;
+    --radius: 18px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: "Trebuchet MS", "Segoe UI", system-ui, -apple-system, sans-serif;
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(#E8DEC8 2px, transparent 2px);
+    background-size: 24px 24px;
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 16px;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 720px;
+  }
+
+  .screen {
+    display: none;
+  }
+
+  .screen.active {
+    display: block;
+  }
+
+  .panel {
+    background: var(--card);
+    border: var(--border);
+    border-radius: 24px;
+    box-shadow: var(--shadow);
+    padding: 28px 26px;
+  }
+
+  /* Header / Logo */
+  .brand {
+    text-align: center;
+    margin-bottom: 22px;
+  }
+
+  .logo {
+    display: inline-block;
+    font-size: clamp(2.6rem, 7vw, 3.8rem);
+    font-weight: 900;
+    letter-spacing: 2px;
+    line-height: 1;
+    color: var(--ink);
+    background: var(--yellow);
+    border: var(--border);
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+    padding: 10px 26px;
+    transform: rotate(-1.5deg);
+  }
+
+  .tagline {
+    margin-top: 12px;
+    font-size: 1.15rem;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  /* How to Play */
+  .how-to {
+    background: #F4F1FF;
+    border: var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    margin-bottom: 22px;
+  }
+
+  .how-to h2 {
+    font-size: 1.05rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+    color: var(--violet);
+    font-weight: 900;
+  }
+
+  .rules-list {
+    list-style: none;
+    display: grid;
+    gap: 10px;
+    font-size: 1.02rem;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .rules-list li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .dot {
+    flex: 0 0 auto;
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    border: 2px solid var(--ink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    font-weight: 900;
+    background: var(--yellow);
+  }
+
+  .dot.mint { background: var(--mint); }
+  .dot.sky { background: var(--sky); }
+  .dot.pink { background: var(--pink); color: #fff; }
+  .dot.coral { background: var(--coral); color: #fff; }
+
+  .example-chip {
+    display: inline-block;
+    background: var(--card);
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    padding: 2px 8px;
+    font-weight: 900;
+    font-size: 0.95rem;
+  }
+
+  .controls-box {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 24px;
+  }
+
+  .key-pill {
+    background: var(--sky);
+    border: 2px solid var(--ink);
+    border-radius: 12px;
+    box-shadow: 0 3px 0 var(--ink);
+    padding: 7px 14px;
+    font-weight: 800;
+    font-size: 0.95rem;
+  }
+
+  .key-pill kbd {
+    display: inline-block;
+    background: var(--card);
+    border: 2px solid var(--ink);
+    border-radius: 6px;
+    padding: 1px 7px;
+    margin-right: 6px;
+    font-family: inherit;
+    font-weight: 900;
+  }
+
+  /* Buttons */
+  .btn {
+    font-family: inherit;
+    font-weight: 900;
+    font-size: 1.15rem;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    border: var(--border);
+    border-radius: 14px;
+    box-shadow: var(--shadow-sm);
+    padding: 14px 26px;
+    cursor: pointer;
+    transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.12s ease;
+    color: var(--ink);
+    background: var(--yellow);
+  }
+
+  .btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 5px 0 var(--ink);
+  }
+
+  .btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 var(--ink);
+  }
+
+  .btn-primary {
+    background: var(--coral);
+    color: #FFFFFF;
+  }
+
+  .btn-primary:hover {
+    background: #FF6D4D;
+  }
+
+  .btn-secondary {
+    background: #EFECE6;
+    color: var(--ink);
+  }
+
+  .btn-secondary:hover {
+    background: #E4DFD5;
+  }
+
+  .btn-full {
+    width: 100%;
+    font-size: 1.3rem;
+    padding: 16px;
+  }
+
+  /* Play Screen HUD */
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .mini-title {
+    font-size: 1.35rem;
+    font-weight: 900;
+    background: var(--yellow);
+    border: 2px solid var(--ink);
+    border-radius: 10px;
+    padding: 4px 12px;
+    box-shadow: 0 3px 0 var(--ink);
+  }
+
+  .hud-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .stat-box {
+    border: var(--border);
+    border-radius: 14px;
+    padding: 10px 8px;
+    text-align: center;
+    box-shadow: 0 3px 0 var(--ink);
+  }
+
+  .stat-box.score-box { background: var(--yellow); }
+  .stat-box.streak-box { background: var(--pink); color: #fff; }
+  .stat-box.blended-box { background: var(--mint); }
+  .stat-box.time-box { background: var(--sky); }
+
+  .stat-label {
+    font-size: 0.72rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    opacity: 0.9;
+  }
+
+  .stat-val {
+    font-size: 1.55rem;
+    font-weight: 900;
+    line-height: 1.15;
+    margin-top: 2px;
+  }
+
+  /* Time Bar */
+  .timer-track {
+    width: 100%;
+    height: 16px;
+    background: #ECE7DC;
+    border: var(--border);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+
+  .timer-fill {
+    height: 100%;
+    width: 100%;
+    background: var(--mint);
+    transition: width 0.15s linear, background-color 0.25s ease;
+  }
+
+  .timer-fill.warn {
+    background: var(--yellow);
+  }
+
+  .timer-fill.danger {
+    background: var(--coral);
+  }
+
+  /* Word Cards */
+  .pair-stage {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 22px;
+    min-height: 92px;
+  }
+
+  .word-card {
+    background: var(--violet);
+    color: #FFFFFF;
+    border: var(--border);
+    border-radius: 16px;
+    box-shadow: var(--shadow-sm);
+    padding: 16px 22px;
+    font-size: clamp(1.25rem, 3.8vw, 2rem);
+    font-weight: 900;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    user-select: none;
+  }
+
+  .word-card.alt {
+    background: var(--sky);
+    color: var(--ink);
+  }
+
+  .word-card.third {
+    background: var(--mint);
+    color: var(--ink);
+  }
+
+  .plus-badge {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--yellow);
+    border: var(--border);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    font-weight: 900;
+    line-height: 1;
+    box-shadow: 0 3px 0 var(--ink);
+    flex-shrink: 0;
+  }
+
+  /* Input & Actions */
+  .guess-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .blend-input {
+    width: 100%;
+    font-family: inherit;
+    font-size: clamp(1.35rem, 4vw, 1.8rem);
+    font-weight: 900;
+    letter-spacing: 2px;
+    text-align: center;
+    text-transform: uppercase;
+    padding: 15px 18px;
+    border: var(--border);
+    border-radius: 16px;
+    background: #FFFDF8;
+    color: var(--ink);
+    box-shadow: inset 0 3px 0 rgba(26, 24, 48, 0.08);
+    outline: none;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .blend-input:focus {
+    background: #FFFFFF;
+    border-color: var(--violet);
+    box-shadow: 0 0 0 3px rgba(124, 92, 255, 0.22);
+  }
+
+  .blend-input::placeholder {
+    color: #ACA7BE;
+    letter-spacing: 1px;
+    font-size: 1.05rem;
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-10px); }
+    40% { transform: translateX(10px); }
+    60% { transform: translateX(-7px); }
+    80% { transform: translateX(7px); }
+  }
+
+  .blend-input.shake {
+    animation: shake 0.36s ease;
+    border-color: var(--coral);
+    background: #FFF0EC;
+  }
+
+  .feedback {
+    min-height: 24px;
+    text-align: center;
+    font-weight: 800;
+    font-size: 0.98rem;
+    color: var(--muted);
+  }
+
+  .feedback.good { color: #058C6F; }
+  .feedback.bad { color: var(--coral-dark); }
+
+  .action-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 12px;
+  }
+
+  .reminder {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 2px dashed #D9D2C5;
+    text-align: center;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  /* End Screen */
+  .end-header {
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  .end-badge {
+    display: inline-block;
+    background: var(--coral);
+    color: #fff;
+    border: var(--border);
+    border-radius: 14px;
+    box-shadow: var(--shadow-sm);
+    padding: 8px 22px;
+    font-size: clamp(1.8rem, 5vw, 2.4rem);
+    font-weight: 900;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .final-score-card {
+    background: var(--yellow);
+    border: var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    padding: 18px;
+    text-align: center;
+    margin-bottom: 16px;
+  }
+
+  .final-score-label {
+    font-size: 0.9rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+  }
+
+  .final-score-num {
+    font-size: clamp(2.8rem, 8vw, 3.8rem);
+    font-weight: 900;
+    line-height: 1.05;
+    margin-top: 4px;
+  }
+
+  .end-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .end-stat {
+    border: var(--border);
+    border-radius: 16px;
+    padding: 14px 10px;
+    text-align: center;
+    box-shadow: 0 3px 0 var(--ink);
+  }
+
+  .end-stat.s1 { background: var(--pink); color: #fff; }
+  .end-stat.s2 { background: var(--mint); }
+  .end-stat.s3 { background: var(--sky); }
+
+  .end-stat-val {
+    font-size: 1.9rem;
+    font-weight: 900;
+    line-height: 1.15;
+  }
+
+  .end-stat-lbl {
+    font-size: 0.8rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin-top: 4px;
+  }
+
+  @media (max-width: 540px) {
+    .panel {
+      padding: 20px 16px;
+    }
+    .hud-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .action-row {
+      grid-template-columns: 1fr;
+    }
+    .end-stats {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+</head>
+<body>
+  <main class="app">
+    <!-- START SCREEN -->
+    <section id="screen-start" class="screen">
+      <div class="panel">
+        <header class="brand">
+          <h1 class="logo">BLEND!</h1>
+          <p class="tagline">The Portmanteau Game</p>
+        </header>
+
+        <div class="how-to">
+          <h2>How to Play</h2>
+          <ul class="rules-list">
+            <li><span class="dot">1</span><span>Two words in, one word out — type the single blended word.</span></li>
+            <li><span class="dot mint">2</span><span>Example: <span class="example-chip">SMOKE + FOG = SMOG</span></span></li>
+            <li><span class="dot sky">3</span><span>Beat the <strong>90 seconds</strong> clock to rack up as many blends as you can.</span></li>
+            <li><span class="dot pink">4</span><span>Streaks multiply points: <strong>+100</strong> base plus <strong>+25</strong> per current streak.</span></li>
+            <li><span class="dot coral">5</span><span>Wrong guesses shake and reset your streak; skipping moves on and resets streak.</span></li>
+          </ul>
+        </div>
+
+        <div class="controls-box">
+          <span class="key-pill"><kbd>Enter</kbd>Submit</span>
+          <span class="key-pill"><kbd>S</kbd>Skip</span>
+        </div>
+
+        <button id="btn-start" type="button" class="btn btn-primary btn-full">Start Game</button>
+      </div>
+    </section>
+
+    <!-- PLAY SCREEN -->
+    <section id="screen-play" class="screen">
+      <div class="panel">
+        <div class="top-bar">
+          <span class="mini-title">BLEND!</span>
+          <span style="font-weight:800;font-size:0.92rem;color:var(--muted);">The Portmanteau Game</span>
+        </div>
+
+        <div class="hud-grid">
+          <div class="stat-box score-box">
+            <div class="stat-label">Score</div>
+            <div id="hud-score" class="stat-val">0</div>
+          </div>
+          <div class="stat-box streak-box">
+            <div class="stat-label">Streak</div>
+            <div id="hud-streak" class="stat-val">0</div>
+          </div>
+          <div class="stat-box blended-box">
+            <div class="stat-label">Blended</div>
+            <div id="hud-blended" class="stat-val">0</div>
+          </div>
+          <div class="stat-box time-box">
+            <div class="stat-label">Time Left</div>
+            <div id="hud-time" class="stat-val">90s</div>
+          </div>
+        </div>
+
+        <div class="timer-track" aria-label="Time remaining">
+          <div id="timer-fill" class="timer-fill"></div>
+        </div>
+
+        <div id="pair-stage" class="pair-stage" aria-live="polite"></div>
+
+        <form id="guess-form" class="guess-form" autocomplete="off">
+          <input
+            id="blend-input"
+            class="blend-input"
+            type="text"
+            placeholder="TYPE THE BLEND..."
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="characters"
+            spellcheck="false"
+            aria-label="Type the blended word"
+          >
+          <div id="feedback" class="feedback" aria-live="polite"></div>
+          <div class="action-row">
+            <button id="btn-submit" type="submit" class="btn btn-primary">Submit</button>
+            <button id="btn-skip" type="button" class="btn btn-secondary">Skip</button>
+          </div>
+        </form>
+
+        <p class="reminder">Two words in, one word out · Type the blend · Enter submits · S skips</p>
+      </div>
+    </section>
+
+    <!-- END SCREEN -->
+    <section id="screen-end" class="screen">
+      <div class="panel">
+        <div class="end-header">
+          <div class="end-badge">Time's Up!</div>
+        </div>
+
+        <div class="final-score-card">
+          <div class="final-score-label">Final Score</div>
+          <div id="end-score" class="final-score-num">0</div>
+        </div>
+
+        <div class="end-stats">
+          <div class="end-stat s1">
+            <div id="end-streak" class="end-stat-val">0</div>
+            <div class="end-stat-lbl">Best Streak</div>
+          </div>
+          <div class="end-stat s2">
+            <div id="end-blended" class="end-stat-val">0</div>
+            <div class="end-stat-lbl">Words Blended</div>
+          </div>
+          <div class="end-stat s3">
+            <div id="end-accuracy" class="end-stat-val">0%</div>
+            <div class="end-stat-lbl">Accuracy</div>
+          </div>
+        </div>
+
+        <button id="btn-again" type="button" class="btn btn-primary btn-full">Play Again</button>
+      </div>
+    </section>
+  </main>
+
+<script>
+(function () {
+  "use strict";
+
+  var ROUND_SECONDS = 90;
+
+  var PAIRS = [
+    { words: ["SMOKE", "FOG"], blend: "SMOG" },
+    { words: ["BREAKFAST", "LUNCH"], blend: "BRUNCH" },
+    { words: ["SPOON", "FORK"], blend: "SPORK" },
+    { words: ["MOTOR", "HOTEL"], blend: "MOTEL" },
+    { words: ["WEB", "LOG"], blend: "BLOG" },
+    { words: ["GIANT", "ENORMOUS"], blend: "GINORMOUS" },
+    { words: ["FRIEND", "ENEMY"], blend: "FRENEMY" },
+    { words: ["BRO", "ROMANCE"], blend: "BROMANCE" },
+    { words: ["MOCK", "DOCUMENTARY"], blend: "MOCKUMENTARY" },
+    { words: ["INFORMATION", "ENTERTAINMENT"], blend: "INFOTAINMENT" },
+    { words: ["EDUCATION", "ENTERTAINMENT"], blend: "EDUTAINMENT" },
+    { words: ["GLAMOUR", "CAMPING"], blend: "GLAMPING" },
+    { words: ["STAY", "VACATION"], blend: "STAYCATION" },
+    { words: ["WORK", "ALCOHOLIC"], blend: "WORKAHOLIC" },
+    { words: ["COSTUME", "PLAY"], blend: "COSPLAY" },
+    { words: ["IPOD", "BROADCAST"], blend: "PODCAST" },
+    { words: ["WEB", "SEMINAR"], blend: "WEBINAR" },
+    { words: ["NET", "ETIQUETTE"], blend: "NETIQUETTE" },
+    { words: ["MALICIOUS", "SOFTWARE"], blend: "MALWARE" },
+    { words: ["FROZEN", "YOGURT"], blend: "FROYO" },
+    { words: ["JEANS", "LEGGINGS"], blend: "JEGGINGS" },
+    { words: ["DRAMA", "COMEDY"], blend: "DRAMEDY" },
+    { words: ["ROMANCE", "COMEDY"], blend: "ROMCOM" },
+    { words: ["SITUATION", "COMEDY"], blend: "SITCOM" },
+    { words: ["DOCUMENTARY", "DRAMA"], blend: "DOCUDRAMA" },
+    { words: ["BIOGRAPHICAL", "PICTURE"], blend: "BIOPIC" },
+    { words: ["TURKEY", "DUCK", "CHICKEN"], blend: "TURDUCKEN" },
+    { words: ["CROISSANT", "DOUGHNUT"], blend: "CRONUT" },
+    { words: ["CHILL", "RELAX"], blend: "CHILLAX" },
+    { words: ["MAN", "EXPLAIN"], blend: "MANSPLAIN" }
+  ];
+
+  var screens = {
+    start: document.getElementById("screen-start"),
+    play: document.getElementById("screen-play"),
+    end: document.getElementById("screen-end")
+  };
+
+  var hudScore = document.getElementById("hud-score");
+  var hudStreak = document.getElementById("hud-streak");
+  var hudBlended = document.getElementById("hud-blended");
+  var hudTime = document.getElementById("hud-time");
+  var timerFill = document.getElementById("timer-fill");
+  var pairStage = document.getElementById("pair-stage");
+  var guessForm = document.getElementById("guess-form");
+  var blendInput = document.getElementById("blend-input");
+  var feedbackEl = document.getElementById("feedback");
+
+  var endScore = document.getElementById("end-score");
+  var endStreak = document.getElementById("end-streak");
+  var endBlended = document.getElementById("end-blended");
+  var endAccuracy = document.getElementById("end-accuracy");
+
+  var btnStart = document.getElementById("btn-start");
+  var btnSkip = document.getElementById("btn-skip");
+  var btnAgain = document.getElementById("btn-again");
+
+  var state = {
+    mode: "start",
+    frozenShot: false,
+    score: 0,
+    streak: 0,
+    bestStreak: 0,
+    blended: 0,
+    attempts: 0,
+    timeLeft: ROUND_SECONDS,
+    endTimestamp: 0,
+    timerId: null,
+    deck: [],
+    currentIndex: -1
+  };
+
+  function showScreen(name) {
+    state.mode = name;
+    Object.keys(screens).forEach(function (key) {
+      screens[key].classList.toggle("active", key === name);
+    });
+  }
+
+  function shuffle(arr) {
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = arr[i];
+      arr[i] = arr[j];
+      arr[j] = tmp;
+    }
+    return arr;
+  }
+
+  function refillDeck(avoidIndex) {
+    var indices = [];
+    for (var i = 0; i < PAIRS.length; i++) {
+      indices.push(i);
+    }
+    shuffle(indices);
+    if (avoidIndex >= 0 && indices.length > 1 && indices[indices.length - 1] === avoidIndex) {
+      var swapWith = indices[0];
+      indices[0] = indices[indices.length - 1];
+      indices[indices.length - 1] = swapWith;
+    }
+    state.deck = indices;
+  }
+
+  function drawNextPair() {
+    if (state.deck.length === 0) {
+      refillDeck(state.currentIndex);
+    }
+    state.currentIndex = state.deck.pop();
+    renderPair(PAIRS[state.currentIndex]);
+  }
+
+  function renderPair(pair) {
+    pairStage.innerHTML = "";
+    var classes = ["word-card", "word-card alt", "word-card third"];
+    pair.words.forEach(function (word, idx) {
+      if (idx > 0) {
+        var plus = document.createElement("span");
+        plus.className = "plus-badge";
+        plus.textContent = "+";
+        pairStage.appendChild(plus);
+      }
+      var card = document.createElement("div");
+      card.className = classes[idx % classes.length];
+      card.textContent = word;
+      pairStage.appendChild(card);
+    });
+  }
+
+  function updateHud() {
+    hudScore.textContent = String(state.score);
+    hudStreak.textContent = String(state.streak);
+    hudBlended.textContent = String(state.blended);
+    hudTime.textContent = state.timeLeft + "s";
+
+    var pct = Math.max(0, Math.min(100, (state.timeLeft / ROUND_SECONDS) * 100));
+    timerFill.style.width = pct.toFixed(2) + "%";
+    timerFill.classList.toggle("warn", state.timeLeft <= 30 && state.timeLeft > 15);
+    timerFill.classList.toggle("danger", state.timeLeft <= 15);
+  }
+
+  function setFeedback(text, kind) {
+    feedbackEl.textContent = text;
+    feedbackEl.className = "feedback" + (kind ? " " + kind : "");
+  }
+
+  function shakeInput() {
+    blendInput.classList.remove("shake");
+    void blendInput.offsetWidth;
+    blendInput.classList.add("shake");
+  }
+
+  function stopTimer() {
+    if (state.timerId !== null) {
+      clearInterval(state.timerId);
+      state.timerId = null;
+    }
+  }
+
+  function finishGame() {
+    stopTimer();
+    var acc = state.attempts > 0 ? Math.round((state.blended / state.attempts) * 100) : 0;
+    endScore.textContent = String(state.score);
+    endStreak.textContent = String(state.bestStreak);
+    endBlended.textContent = String(state.blended);
+    endAccuracy.textContent = acc + "%";
+    showScreen("end");
+  }
+
+  function startGame() {
+    stopTimer();
+    state.frozenShot = false;
+    state.score = 0;
+    state.streak = 0;
+    state.bestStreak = 0;
+    state.blended = 0;
+    state.attempts = 0;
+    state.timeLeft = ROUND_SECONDS;
+    state.currentIndex = -1;
+    state.deck = [];
+
+    refillDeck(-1);
+    drawNextPair();
+    blendInput.value = "";
+    blendInput.classList.remove("shake");
+    setFeedback("", "");
+    updateHud();
+    showScreen("play");
+    blendInput.focus();
+
+    state.endTimestamp = Date.now() + ROUND_SECONDS * 1000;
+    state.timerId = setInterval(function () {
+      var remainingMs = state.endTimestamp - Date.now();
+      var secs = Math.max(0, Math.ceil(remainingMs / 1000));
+      if (secs !== state.timeLeft) {
+        state.timeLeft = secs;
+        updateHud();
+      }
+      if (remainingMs <= 0) {
+        state.timeLeft = 0;
+        updateHud();
+        finishGame();
+      }
+    }, 150);
+  }
+
+  function submitGuess() {
+    if (state.mode !== "play" || state.frozenShot) return;
+    var raw = blendInput.value.trim().toUpperCase();
+    if (!raw) return;
+
+    var target = PAIRS[state.currentIndex].blend;
+    state.attempts += 1;
+
+    if (raw === target) {
+      var earned = 100 + 25 * state.streak;
+      state.score += earned;
+      state.streak += 1;
+      if (state.streak > state.bestStreak) {
+        state.bestStreak = state.streak;
+      }
+      state.blended += 1;
+      blendInput.value = "";
+      blendInput.classList.remove("shake");
+      setFeedback("Nice! +" + earned + " points", "good");
+      drawNextPair();
+      updateHud();
+    } else {
+      state.streak = 0;
+      shakeInput();
+      setFeedback("Not quite — streak reset!", "bad");
+      updateHud();
+      blendInput.select();
+    }
+    blendInput.focus();
+  }
+
+  function skipPair() {
+    if (state.mode !== "play" || state.frozenShot) return;
+    var missed = PAIRS[state.currentIndex].blend;
+    state.streak = 0;
+    blendInput.value = "";
+    blendInput.classList.remove("shake");
+    setFeedback("Skipped (" + missed + ") — streak reset", "");
+    drawNextPair();
+    updateHud();
+  }
+
+  guessForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    submitGuess();
+  });
+
+  btnStart.addEventListener("click", startGame);
+  btnAgain.addEventListener("click", startGame);
+  btnSkip.addEventListener("click", function () {
+    skipPair();
+    blendInput.focus();
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (state.mode !== "play" || state.frozenShot) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+    var active = document.activeElement;
+    if ((e.key === "s" || e.key === "S") && active !== blendInput) {
+      e.preventDefault();
+      skipPair();
+    } else if (e.key === "Escape" && active === blendInput) {
+      blendInput.blur();
+    }
+  });
+
+  function applyShotMode() {
+    var params = new URLSearchParams(window.location.search);
+    var shot = params.get("shot");
+
+    if (shot === "play") {
+      state.frozenShot = true;
+      state.score = 450;
+      state.streak = 3;
+      state.blended = 4;
+      state.timeLeft = 47;
+      state.currentIndex = 0;
+      renderPair(PAIRS[0]);
+      blendInput.value = "SMO";
+      setFeedback("", "");
+      updateHud();
+      showScreen("play");
+      return true;
+    }
+
+    if (shot === "end") {
+      state.frozenShot = true;
+      endScore.textContent = "1250";
+      endStreak.textContent = "7";
+      endBlended.textContent = "11";
+      endAccuracy.textContent = "85%";
+      showScreen("end");
+      return true;
+    }
+
+    if (shot === "start") {
+      state.frozenShot = true;
+      showScreen("start");
+      return true;
+    }
+
+    return false;
+  }
+
+  if (!applyShotMode()) {
+    showScreen("start");
+  }
+})();
+</script>
+</body>
+</html>
